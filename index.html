@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Louis Kyeremeh | IT and Web Projects</title>
+<meta name="description" content="Louis Kyeremeh, BSc Computer Science and Engineering (UMaT). Web systems, networks and hardware support. Based in Ahafo Region, Ghana.">
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --ink: #1b2420;
+    --muted: #5f6861;
+    --line: #d8d3c5;
+    --dark: #13201b;
+    --accent: #2f7d5f;
+    --warm: #e0a93b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+
+  /* top bar */
+  .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; transition: background .25s, box-shadow .25s; }
+  .bar.solid { background: rgba(19,32,27,.96); box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+  .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+  .bar strong { color: #fff; font-family: Georgia, serif; font-size: 18px; }
+  .bar nav a { color: #d9e4de; text-decoration: none; margin-left: 20px; font-size: 15px; }
+  .bar nav a:hover { color: #fff; }
+
+  /* hero */
+  .hero { background: var(--dark); color: #f1f5f2; min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; padding: 100px 0 70px; }
+  .hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+  .eyebrow { color: var(--warm); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 14px; }
+  .hero h1 { font-size: clamp(40px, 7vw, 74px); line-height: 1.04; margin: 0 0 18px; }
+  .hero h1 span { color: var(--warm); }
+  .swap { font-size: 21px; margin: 0 0 18px; min-height: 34px; color: #cfdcd5; }
+  .swap b { color: #fff; border-bottom: 2px solid var(--warm); font-weight: 600; }
+  .hero p.lead { max-width: 520px; color: #c3d1c9; margin: 0 0 28px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 22px; text-decoration: none; font-size: 15px; border: 1px solid rgba(255,255,255,.5); color: #fff; cursor: pointer; background: none; font-family: inherit; }
+  .btn.fill { background: var(--warm); border-color: var(--warm); color: #1b1608; font-weight: 600; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn { transition: transform .15s; }
+
+  .stack { position: relative; height: 420px; }
+  .stack .ph { position: absolute; width: 190px; transition: transform .4s; }
+  .stack .ph:nth-child(1) { left: 0; top: 40px; transform: rotate(-6deg); }
+  .stack .ph:nth-child(2) { left: 120px; top: 0; transform: rotate(3deg); z-index: 2; }
+  .stack .ph:nth-child(3) { left: 230px; top: 70px; transform: rotate(9deg); }
+  .stack:hover .ph:nth-child(1) { transform: rotate(-10deg) translateX(-14px); }
+  .stack:hover .ph:nth-child(3) { transform: rotate(13deg) translateX(14px); }
+
+  /* phone frame */
+  .ph { background: #0c1410; border-radius: 26px; padding: 7px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .ph .scr { border-radius: 20px; overflow: hidden; aspect-ratio: 9 / 16; background: var(--c1, #284); position: relative; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .ph .fb { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; color: #fff; background: linear-gradient(160deg, var(--c1), var(--c2)); }
+  .ph .fb b { font-family: Georgia, serif; font-size: 20px; line-height: 1.1; }
+  .ph .fb small { opacity: .8; margin-top: 4px; }
+  .ph.has-img .fb { display: none; }
+
+  /* sections */
+  section { padding: 76px 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px; margin-bottom: 34px; }
+  h2 { font-size: 34px; margin: 0; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--ink); background: none; padding: 7px 16px; font: inherit; font-size: 14px; cursor: pointer; border-radius: 40px; color: var(--ink); }
+  .chip.on { background: var(--ink); color: var(--bg); }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  .card { background: #fff; border: 1px solid var(--line); display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 20px; cursor: pointer; transition: transform .2s, box-shadow .2s; text-align: left; font: inherit; color: inherit; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(30,40,35,.12); }
+  .card .ph { box-shadow: none; border: 1px solid #1d2a24; border-radius: 20px; padding: 5px; align-self: start; }
+  .card .ph .scr { border-radius: 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 21px; }
+  .card .k { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 8px; }
+  .card p { margin: 0 0 10px; font-size: 15.5px; }
+  .more { color: var(--accent); font-size: 14px; font-weight: 600; }
+  .card.hide { display: none; }
+
+  .feature { grid-column: 1 / -1; background: var(--dark); color: #eaf1ed; border: none; grid-template-columns: 1fr; }
+  .feature .k { color: var(--warm); }
+  .feature .more { color: var(--warm); }
+
+  /* about */
+  .about { background: #ece7da; }
+  .about .two { display: grid; grid-template-columns: 1.1fr .9fr; gap: 44px; }
+  .about p { margin: 0 0 14px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+  .skills span { background: #fff; border: 1px solid var(--line); padding: 6px 14px; font-size: 14.5px; }
+  h4 { margin: 0 0 10px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  /* contact */
+  .contact { background: var(--dark); color: #eaf1ed; }
+  .contact h2 { margin-bottom: 10px; }
+  .contact p { color: #c3d1c9; max-width: 520px; }
+  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+  .way { border: 1px solid rgba(255,255,255,.25); padding: 20px; text-decoration: none; transition: background .2s; display: block; }
+  .way:hover { background: rgba(255,255,255,.07); }
+  .way small { color: var(--warm); display: block; text-transform: uppercase; letter-spacing: .1em; font-size: 12px; margin-bottom: 6px; }
+  .way span { font-size: 17px; word-break: break-all; }
+  .copy { margin-top: 18px; }
+
+  footer { background: #0d1613; color: #8fa196; padding: 22px 0; font-size: 14px; }
+
+  /* modal */
+  .modal { position: fixed; inset: 0; background: rgba(8,14,11,.78); display: none; align-items: center; justify-content: center; z-index: 50; padding: 18px; }
+  .modal.open { display: flex; }
+  .sheet { background: var(--bg); max-width: 760px; width: 100%; max-height: 92vh; overflow: auto; display: grid; grid-template-columns: 260px 1fr; gap: 28px; padding: 28px; position: relative; }
+  .sheet .ph { box-shadow: none; }
+  .sheet h3 { font-size: 28px; margin: 0 0 6px; }
+  .x { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 30px; cursor: pointer; color: var(--ink); line-height: 1; }
+  .sheet ul { padding-left: 18px; margin: 0 0 18px; }
+  .sheet .live { background: var(--ink); color: var(--bg); padding: 11px 20px; text-decoration: none; display: inline-block; font-size: 15px; }
+
+  .rv { opacity: 0; transform: translateY(22px); transition: opacity .6s, transform .6s; }
+  .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 820px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .stack { height: 330px; margin-top: 10px; }
+    .stack .ph { width: 150px; }
+    .stack .ph:nth-child(2) { left: 95px; }
+    .stack .ph:nth-child(3) { left: 185px; }
+    .grid { grid-template-columns: 1fr; }
+    .about .two { grid-template-columns: 1fr; }
+    .ways { grid-template-columns: 1fr; }
+    .sheet { grid-template-columns: 1fr; }
+    .sheet .ph { max-width: 220px; }
+    .bar nav a { margin-left: 14px; }
+  }
+  @media (max-width: 480px) {
+    .card { grid-template-columns: 110px 1fr; gap: 14px; padding: 14px; }
+    .bar nav a:first-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <strong>Louis Kyeremeh</strong>
+    <nav><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">IT graduate &middot; Ahafo Region, Ghana</p>
+      <h1>Amponsah Louis <span>Kyeremeh</span></h1>
+      <p class="swap">I <b id="word">build web systems</b></p>
+      <p class="lead">BSc Computer Science and Engineering, UMaT. I make websites and systems that people in Ghana use for real work: reports, school records, finding a room, hiring a creative, and my own clothing brand. Now looking for an IT role in a hospital.</p>
+      <div class="btns">
+        <a class="btn fill" href="#work">See my work</a>
+        <a class="btn" href="#contact">Contact me</a>
+      </div>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <div class="ph" style="--c1:#0b3a4a;--c2:#e0a93b"><div class="scr"><img src="images/besa.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Besa</b><small>Stays in Takoradi</small></div></div></div>
+      <div class="ph" style="--c1:#e8892a;--c2:#14213d"><div class="scr"><img src="images/clemantech.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Clemantech Consult</b><small>Creatives on WhatsApp</small></div></div></div>
+      <div class="ph" style="--c1:#162040;--c2:#c9a54a"><div class="scr"><img src="images/clyde-academy.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Clyde Academy</b><small>School register</small></div></div></div>
+    </div>
+  </div>
+</header>
+
+<section id="work">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>Selected work</h2>
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="system">Systems</button>
+        <button class="chip" data-f="public">Public sites</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+
+      <button class="card feature rv" data-f="system" data-id="evote">
+        <div>
+          <p class="k">Systems &middot; National Service Authority</p>
+          <h3>NASPA 2024/25 e-voting</h3>
+          <p>Scattered national service personnel had to travel to the municipal head office to vote. I set up online voting with Google Forms so they could vote from where they were posted, with backups for the network and accounts in case something failed.</p>
+          <span class="more">Read more &rarr;</span>
+        </div>
+      </button>
+
+      <button class="card rv" data-f="system" data-id="report">
+        <div class="ph" style="--c1:#6b1d2a;--c2:#2a0d12"><div class="scr"><img src="images/report-system.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Report System</b></div></div></div>
+        <div>
+          <p class="k">Systems &middot; Catholic youth</p>
+          <h3>Report System</h3>
+          <p>An online place for a Catholic youth organization to submit all of its reports.</p>
+          <span class="more">Details &rarr;</span>
+        </div>
+      </button>
+
+      <button class="card rv" data-f="system" data-id="clyde">
+        <div class="ph" style="--c1:#162040;--c2:#c9a54a"><div class="scr"><img src="images/clyde-academy.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Clyde Academy</b></div></div></div>
+        <div>
+          <p class="k">Systems &middot; School</p>
+          <h3>Clyde Academy management</h3>
+          <p>A school management system with student records, gradebook, attendance and staff activity.</p>
+          <span class="more">Details &rarr;</span>
+        </div>
+      </button>
+
+      <button class="card rv" data-f="public" data-id="besa">
+        <div class="ph" style="--c1:#0b3a4a;--c2:#e0a93b"><div class="scr"><img src="images/besa.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Besa</b></div></div></div>
+        <div>
+          <p class="k">Public site &middot; Takoradi</p>
+          <h3>Besa, Takoradi Stays</h3>
+          <p>Helps people find a place to stay in Takoradi and the areas around it.</p>
+          <span class="more">Details &rarr;</span>
+        </div>
+      </button>
+
+      <button class="card rv" data-f="public" data-id="clem">
+        <div class="ph" style="--c1:#e8892a;--c2:#14213d"><div class="scr"><img src="images/clemantech.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Clemantech Consult</b></div></div></div>
+        <div>
+          <p class="k">Public site &middot; Creatives</p>
+          <h3>Clemantech Consult</h3>
+          <p>A group consult where you find designers, content creators, video editors and event planners, and deal with them directly.</p>
+          <span class="more">Details &rarr;</span>
+        </div>
+      </button>
+
+      <button class="card rv" data-f="public" data-id="grace">
+        <div class="ph" style="--c1:#1a2e12;--c2:#6fae2f"><div class="scr"><img src="images/grace-invasion.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Grace Invasion</b></div></div></div>
+        <div>
+          <p class="k">Public site &middot; Event invitation</p>
+          <h3>Grace Invasion, iBuild 2026</h3>
+          <p>An invitation site for the iBuild program by Grace Season, with a form for people to reserve a spot.</p>
+          <span class="more">Details &rarr;</span>
+        </div>
+      </button>
+
+      <button class="card rv" data-f="public" data-id="thrive">
+        <div class="ph" style="--c1:#101a14;--c2:#d9ae42"><div class="scr"><img src="images/thrive.png" alt="" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"><div class="fb"><b>Thrive Hub</b></div></div></div>
+        <div>
+          <p class="k">Public site &middot; My brand</p>
+          <h3>Thrive Hub</h3>
+          <p>An online shop for my clothing brand, Thrive. Customers add tees and polos to a cart and the order goes to me on WhatsApp.</p>
+          <span class="more">Details &rarr;</span>
+        </div>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap two">
+    <div class="rv">
+      <h2 style="margin-bottom:18px">About me</h2>
+      <p>I studied Computer Science and Engineering at the University of Mines and Technology (UMaT) from 2021 to 2024. My national service was with the National Service Authority, where I handled the NASPA elections.</p>
+      <p>Since June 2026 I have been a volunteer tutor at Clyde Academy, teaching ICT, Maths and English. That is also where the school system came from: I saw what the staff needed and built it.</p>
+      <p>I have not worked in a hospital before. What I bring is a habit of planning for failure, building things people actually use, and fixing hardware when it breaks.</p>
+    </div>
+    <div class="rv">
+      <h4>Skills</h4>
+      <div class="skills">
+        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Java</span><span>C++</span><span>Basic SQL</span><span>Microsoft Office</span><span>Hardware repair</span><span>Troubleshooting</span><span>Backups</span>
+      </div>
+      <h4>Education</h4>
+      <p style="margin:0">BSc Computer Science and Engineering<br><span style="color:var(--muted)">UMaT, 2021 to 2024</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2 class="rv">Let's talk</h2>
+    <p class="rv">If you have an IT vacancy, or want to see how any of these were built, reach me any of these ways.</p>
+    <div class="ways rv">
+      <a class="way" href="https://wa.me/233257318181" target="_blank" rel="noopener"><small>WhatsApp</small><span>0257 318 181</span></a>
+      <a class="way" href="tel:+233592121020"><small>Call</small><span>0592 121 020</span></a>
+      <a class="way" href="mailto:aklouis17@gmail.com"><small>Email</small><span>aklouis17@gmail.com</span></a>
+    </div>
+    <button class="btn copy" id="copy">Copy email address</button>
+  </div>
+</section>
+
+<footer><div class="wrap">Amponsah Louis Kyeremeh &middot; Duayaw-Nkwanta, Ahafo Region, Ghana</div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+(function () {
+  var projects = {
+    evote: {
+      title: "NASPA 2024/25 e-voting", tag: "National Service Authority", c1: "#13201b", c2: "#2f7d5f", img: "",
+      body: "National service personnel were spread across the area, and voting meant travelling to the municipal head office.",
+      points: ["Set up the election on Google Forms so people could vote remotely", "Prepared backups for the network and for accounts in case of failure", "Used for the NASPA 2024/25 elections"],
+      link: ""
+    },
+    report: {
+      title: "Report System", tag: "Catholic youth organization", c1: "#6b1d2a", c2: "#2a0d12", img: "images/report-system.png",
+      body: "A website where a Catholic youth organization submits all of its reports online instead of on paper or scattered messages.",
+      points: ["Reports submitted online in one place", "Built with HTML, CSS and JavaScript"],
+      link: "https://bechemdeaneryyc-sudo.github.io/ReportSystem/"
+    },
+    clyde: {
+      title: "Clyde Academy management", tag: "School management system", c1: "#162040", c2: "#c9a54a", img: "images/clyde-academy.png",
+      body: "A login-based academic register and performance system for the school.",
+      points: ["Dashboard, student records, gradebook and attendance", "Staff activity log", "Built around how the staff actually work, as I tutor there"],
+      link: "https://heisjay.github.io/ClydeAcademy_management"
+    },
+    besa: {
+      title: "Besa, Takoradi Stays", tag: "Accommodation search", c1: "#0b3a4a", c2: "#e0a93b", img: "images/besa.png",
+      body: "A website that helps people find a place to stay in Takoradi and its environs.",
+      points: ["Search by landmark such as Takoradi Technical University", "Filter by hostel, self-contain, single room, apartment or guest house", "Monthly prices shown on each listing"],
+      link: "https://takoradistays.github.io/besa/"
+    },
+    clem: {
+      title: "Clemantech Consult", tag: "Group consult for creatives", c1: "#e8892a", c2: "#14213d", img: "images/clemantech.png",
+      body: "A group consult where you find graphic designers, content creators, video editors, event planners, physical site planners and more.",
+      points: ["Give them a contract, or work with them directly", "Reach each expert by WhatsApp, call or email", "Admin panel and a page for people who want to join the team"],
+      link: "https://heisjay.github.io/ClemantechConsult/"
+    },
+    grace: {
+      title: "Grace Invasion, iBuild 2026", tag: "Event invitation site", c1: "#1a2e12", c2: "#6fae2f", img: "images/grace-invasion.png",
+      body: "A site for inviting people to the iBuild program put together by Grace Season, a clothing brand. The program took place on 14 November 2026.",
+      points: ["Date, venue and time shown at the top: Living Grace Business Centre, Berlin Top, Sunyani, 8AM", "Reserve-your-spot form for people to register", "Built to be opened and filled in from a phone"],
+      link: "https://ibuildcommunitygzn-commits.github.io/IBC26_invitation/"
+    },
+    thrive: {
+      title: "Thrive Hub", tag: "My clothing brand", c1: "#101a14", c2: "#d9ae42", img: "images/thrive.png",
+      body: "The online shop for Thrive, my clothing brand. Thrive means growing through the struggles of life without giving up.",
+      points: ["The Drop: tees and polos in black and white, with a cart and size picker", "Checkout in four steps: add to cart, enter name, delivery spot and contact, send the order on WhatsApp, pay by Mobile Money", "Designed and built by me with HTML, CSS and JavaScript"],
+      link: "https://heisjay.github.io/thrivehub/"
+    }
+  };
+
+  var bar = document.getElementById("bar");
+  function onScroll() { bar.classList.toggle("solid", window.scrollY > 40); }
+  window.addEventListener("scroll", onScroll); onScroll();
+
+  // rotating line
+  var words = ["build web systems", "fix hardware", "plan for failure", "teach ICT"], wi = 0, w = document.getElementById("word");
+  setInterval(function () { wi = (wi + 1) % words.length; w.textContent = words[wi]; }, 2400);
+
+  // filter
+  var chips = document.querySelectorAll(".chip"), cards = document.querySelectorAll(".card");
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      chips.forEach(function (x) { x.classList.remove("on"); });
+      c.classList.add("on");
+      var f = c.dataset.f;
+      cards.forEach(function (card) { card.classList.toggle("hide", f !== "all" && card.dataset.f !== f); });
+    });
+  });
+
+  // modal
+  var modal = document.getElementById("modal"), sheet = document.getElementById("sheet");
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function open(id) {
+    var p = projects[id];
+    var shot = "";
+    if (p.img) {
+      shot = '<div class="ph" style="--c1:' + p.c1 + ';--c2:' + p.c2 + '"><div class="scr"><img src="' + p.img + '" alt="" onload="this.closest(\'.ph\').classList.add(\'has-img\')" onerror="this.remove()"><div class="fb"><b>' + esc(p.title) + '</b></div></div></div>';
+    }
+    var html = '<button class="x" aria-label="Close">&times;</button>' + (shot || '<div></div>');
+    html += '<div><p class="k" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin:0 0 6px">' + esc(p.tag) + '</p><h3>' + esc(p.title) + '</h3><p>' + esc(p.body) + '</p><ul>';
+    p.points.forEach(function (t) { html += "<li>" + esc(t) + "</li>"; });
+    html += "</ul>";
+    if (p.link) html += '<a class="live" href="' + p.link + '" target="_blank" rel="noopener">Open live site &nearr;</a>';
+    html += "</div>";
+    sheet.innerHTML = html;
+    if (!p.img) sheet.style.gridTemplateColumns = "1fr"; else sheet.style.gridTemplateColumns = "";
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    sheet.querySelector(".x").addEventListener("click", close);
+  }
+  function close() { modal.classList.remove("open"); document.body.style.overflow = ""; }
+  cards.forEach(function (c) { c.addEventListener("click", function () { open(c.dataset.id); }); });
+  modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+
+  // reveal
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: .12 }) : null;
+  document.querySelectorAll(".rv").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+
+  // copy email
+  document.getElementById("copy").addEventListener("click", function () {
+    var b = this, t = "aklouis17@gmail.com";
+    function done() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy email address"; }, 1800); }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+})();
+</script>
+</body>
+</html>
