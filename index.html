@@ -289,7 +289,7 @@
   </div>
 </section>
 
-<footer><div class="wrap" id="foot">Amponsah Louis Kyeremeh &middot; Duayaw-Nkwanta, Ahafo Region, Ghana</div></footer>
+<footer><div class="wrap"><img id="me" src="icon.png?v=2" alt="" width="36" height="36" draggable="false" style="vertical-align:middle;margin-right:10px;touch-action:manipulation;-webkit-touch-callout:none">Amponsah Louis Kyeremeh &middot; Duayaw-Nkwanta, Ahafo Region, Ghana</div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true">
   <div class="sheet" id="sheet"></div>
@@ -414,13 +414,12 @@
     })
     .catch(function () {});
 
-  // hidden way in: tap the footer 5 times quickly
-  var taps = 0, last = 0;
-  document.getElementById("foot").addEventListener("click", function () {
+  // hidden way in: double-click or double-tap the footer picture
+  var last = 0;
+  document.getElementById("me").addEventListener("click", function () {
     var now = Date.now();
-    taps = now - last < 600 ? taps + 1 : 1;
+    if (now - last < 500) location.href = "admin.html";
     last = now;
-    if (taps === 5) { taps = 0; location.href = "admin.html"; }
   });
 
   // copy email
