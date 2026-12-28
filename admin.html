@@ -32,15 +32,15 @@
   <h1>Site screenshots</h1>
   <p><a href="index.html">Back to portfolio</a></p>
 
-  <form id="login">
-    <p>Sign in with a GitHub token that can write to your portfolio repository.</p>
-    <label for="owner">GitHub username</label><input id="owner" required autocomplete="username">
-    <label for="repo">Portfolio repository name</label><input id="repo" required>
-    <label for="branch">Branch</label><input id="branch" value="main" required>
-    <label for="token">Access token</label><input id="token" type="password" required autocomplete="current-password">
-    <button>Sign in</button>
-    <p class="msg" id="loginMsg" role="status"></p>
-  </form>
+  <div id="login">
+    <button id="google" disabled>Sign in with Google</button>
+    <form id="pwform">
+      <label for="email">Or sign in with email</label><input id="email" type="email" required autocomplete="username">
+      <label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password">
+      <button>Sign in</button>
+    </form>
+    <p class="msg" id="loginMsg" role="status">Loading...</p>
+  </div>
 
   <div id="panel" hidden>
     <button class="plain" id="out">Sign out</button>
@@ -48,134 +48,142 @@
   </div>
 </main>
 
-<script>
-(function () {
-  var SITES = [
-    ["report-system", "Report System"], ["clyde-academy", "Clyde Academy management"], ["besa", "Besa, Takoradi Stays"],
-    ["clemantech", "Clemantech Consult"], ["grace-invasion", "Grace Invasion"], ["thrive", "Thrive Hub"]
-  ];
-  var $ = function (id) { return document.getElementById(id); };
-  var cfg = null;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // Fill in username and repo from the GitHub Pages address
-  if (/\.github\.io$/.test(location.hostname)) {
-    $("owner").value = location.hostname.split(".")[0];
-    var parts = location.pathname.split("/").filter(Boolean);
-    $("repo").value = parts.length && !/\.html$/.test(parts[0]) ? parts[0] : location.hostname;
-  }
+const app = initializeApp({
+  apiKey: "AIzaSyByj_OYlMdgggzXVqh6r62bM4Eedj3kOXc",
+  authDomain: "portfolio-1d0c2.firebaseapp.com",
+  projectId: "portfolio-1d0c2",
+  storageBucket: "portfolio-1d0c2.firebasestorage.app",
+  messagingSenderId: "500068252944",
+  appId: "1:500068252944:web:e92fe00a7b8db644047995"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const SITES = [
+  ["report-system", "Report System"], ["clyde-academy", "Clyde Academy management"], ["besa", "Besa, Takoradi Stays"],
+  ["clemantech", "Clemantech Consult"], ["grace-invasion", "Grace Invasion"], ["thrive", "Thrive Hub"]
+];
 
-  function api(path, options) {
-    options = options || {};
-    options.cache = "no-store";
-    options.headers = { Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" };
-    return fetch("https://api.github.com/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) + path, options);
-  }
-  function fail(res) {
-    var why = { 401: "The token is wrong or has expired.", 403: "The token is not allowed to do this. It needs Contents: Read and write.",
-      404: "Not found. Check the repository name and that the token includes it.", 409: "The file changed while saving. Try again.",
-      422: "GitHub rejected the request. Check the branch name." };
-    return new Error(why[res.status] || "GitHub error " + res.status + ".");
-  }
-  // Returns the file's sha, or null if it doesn't exist yet
-  function findSha(file) {
-    return api("/contents/" + file + "?ref=" + encodeURIComponent(cfg.branch)).then(function (r) {
-      if (r.status === 404) return null;
-      if (!r.ok) throw fail(r);
-      return r.json().then(function (j) { return j.sha; });
-    });
-  }
+function loginSay(text, bad) { $("loginMsg").textContent = text; $("loginMsg").className = bad ? "msg err" : "msg"; }
+function explain(e) {
+  const why = {
+    "auth/unauthorized-domain": "Add this website's domain in Firebase: Authentication, Settings, Authorized domains.",
+    "auth/operation-not-allowed": "Turn on Google in Firebase: Authentication, Sign-in method.",
+    "auth/popup-blocked": "Your browser blocked the sign-in window. Allow pop-ups and try again.",
+    "auth/popup-closed-by-user": "Sign-in was cancelled.",
+    "auth/invalid-credential": "Wrong email or password.",
+    "permission-denied": "Firebase refused. Check that the Firestore rules are published."
+  };
+  return why[e.code] || e.message;
+}
 
-  $("login").addEventListener("submit", function (e) {
-    e.preventDefault();
-    cfg = { owner: $("owner").value.trim(), repo: $("repo").value.trim(), branch: $("branch").value.trim(), token: $("token").value.trim() };
-    var msg = $("loginMsg"); msg.className = "msg"; msg.textContent = "Checking...";
-    api("").then(function (r) {
-      if (!r.ok) throw fail(r);
-      return r.json();
-    }).then(function (repo) {
-      if (!repo.permissions || !repo.permissions.push) throw new Error("This account cannot write to that repository.");
-      return api("/branches/" + encodeURIComponent(cfg.branch)).then(function (r) { if (!r.ok) throw new Error("That branch was not found."); });
-    }).then(function () {
-      msg.textContent = ""; $("token").value = "";
+$("google").addEventListener("click", () => {
+  loginSay("");
+  signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => loginSay(explain(e), true));
+});
+$("pwform").addEventListener("submit", (e) => {
+  e.preventDefault();
+  loginSay("");
+  signInWithEmailAndPassword(auth, $("email").value.trim(), $("pw").value)
+    .then(() => { $("pw").value = ""; })
+    .catch((err) => loginSay(explain(err), true));
+});
+$("out").addEventListener("click", () => signOut(auth));
+
+// The first account to sign in becomes the owner. The rules stop anyone changing it.
+async function isOwner(user) {
+  const ref = doc(db, "config", "owner");
+  let d = await getDoc(ref);
+  if (!d.exists()) {
+    try { await setDoc(ref, { uid: user.uid }); }
+    catch (e) { d = await getDoc(ref); if (!d.exists()) throw e; return d.data().uid === user.uid; }
+    return true;
+  }
+  return d.data().uid === user.uid;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  $("google").disabled = false;
+  $("sites").innerHTML = "";
+  $("panel").hidden = true;
+  $("login").hidden = false;
+  if (!user) { if ($("loginMsg").textContent === "Loading...") loginSay(""); return; }
+  loginSay("Checking...");
+  try {
+    if (await isOwner(user)) {
+      loginSay("");
       $("login").hidden = true; $("panel").hidden = false;
+      $("sites").innerHTML = "";
       build();
-    }).catch(function (err) { cfg = null; msg.className = "msg err"; msg.textContent = err.message; });
+    } else {
+      await signOut(auth);
+      loginSay("This site already has an owner.", true);
+    }
+  } catch (e) { await signOut(auth); loginSay(explain(e), true); }
+});
+
+// Shrink the picture so it fits in one Firestore document
+function toJpeg(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = Math.min(600, img.width), full = Math.round(img.height * w / img.width);
+      const c = document.createElement("canvas");
+      c.width = w; c.height = Math.min(full, Math.round(w * 16 / 9));
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, w, full);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file could not be read as a picture.")); };
+    img.src = url;
   });
+}
 
-  $("out").addEventListener("click", function () { cfg = null; location.reload(); });
+function build() {
+  SITES.forEach(([name, title]) => {
+    const box = document.createElement("div");
+    box.className = "site";
+    box.innerHTML = '<div class="shot">No screenshot</div><div><h2></h2><input type="file" accept="image/*" aria-label="Choose screenshot">' +
+      '<button class="save" disabled>Upload screenshot</button><button class="plain del">Remove</button><p class="msg" role="status"></p></div>';
+    box.querySelector("h2").textContent = title;
+    const q = (s) => box.querySelector(s);
+    const shot = q(".shot"), input = q("input"), save = q(".save"), del = q(".del"), msg = q(".msg");
+    const ref = doc(db, "screenshots", name);
+    let picked = null;
+    const say = (text, bad) => { msg.textContent = text; msg.className = bad ? "msg err" : "msg"; };
+    const show = (src) => {
+      shot.textContent = src ? "" : "No screenshot";
+      if (!src) return;
+      const i = new Image(); i.alt = "Screenshot of " + title; i.src = src; shot.appendChild(i);
+    };
+    getDoc(ref).then((d) => { if (d.exists() && !picked) show(d.data().data); }).catch((e) => say(explain(e), true));
 
-  // Shrink the picture and turn it into a PNG
-  function toPng(file) {
-    return new Promise(function (resolve, reject) {
-      var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        var w = Math.min(600, img.width), scale = w / img.width;
-        var h = Math.min(Math.round(img.height * scale), Math.round(w * 16 / 9));
-        var c = document.createElement("canvas"); c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, Math.round(img.height * scale));
-        URL.revokeObjectURL(url);
-        resolve(c.toDataURL("image/png"));
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file could not be read as a picture.")); };
-      img.src = url;
+    input.addEventListener("change", () => {
+      picked = null; save.disabled = true;
+      if (!input.files[0]) return;
+      toJpeg(input.files[0]).then((data) => {
+        picked = data; show(data); save.disabled = false; say("Preview only. Press Upload screenshot to save.");
+      }).catch((e) => say(e.message, true));
     });
-  }
-
-  function build() {
-    $("sites").innerHTML = "";
-    SITES.forEach(function (s) {
-      var file = "images/" + s[0] + ".png", picked = null;
-      var box = document.createElement("div"); box.className = "site";
-      box.innerHTML = '<div class="shot">No screenshot</div><div><h2></h2><input type="file" accept="image/*" aria-label="Choose screenshot">' +
-        '<button class="save" disabled>Upload screenshot</button><button class="plain del">Remove</button><p class="msg" role="status"></p></div>';
-      box.querySelector("h2").textContent = s[1];
-      var shot = box.querySelector(".shot"), input = box.querySelector("input"), save = box.querySelector(".save"),
-          del = box.querySelector(".del"), msg = box.querySelector(".msg");
-      function show(src) {
-        shot.textContent = src ? "" : "No screenshot";
-        if (!src) return;
-        var i = new Image(); i.alt = "Screenshot of " + s[1];
-        i.onerror = function () { shot.textContent = "No screenshot"; };
-        i.src = src; shot.appendChild(i);
-      }
-      function say(text, bad) { msg.textContent = text; msg.className = bad ? "msg err" : "msg"; }
-      show(file + "?t=" + Date.now());
-
-      input.addEventListener("change", function () {
-        picked = null; save.disabled = true;
-        if (!input.files[0]) return;
-        toPng(input.files[0]).then(function (data) {
-          picked = data; show(data); save.disabled = false; say("Preview only. Press Upload screenshot to save.");
-        }).catch(function (e) { say(e.message, true); });
-      });
-
-      save.addEventListener("click", function () {
-        save.disabled = true; say("Uploading...");
-        findSha(file).then(function (sha) {
-          var body = { message: "Update screenshot: " + s[1], content: picked.split(",")[1], branch: cfg.branch };
-          if (sha) body.sha = sha;
-          return api("/contents/" + file, { method: "PUT", body: JSON.stringify(body) });
-        }).then(function (r) {
-          if (!r.ok) throw fail(r);
-          input.value = ""; say("Uploaded. It should appear on your site in a few minutes.");
-        }).catch(function (e) { save.disabled = false; say(e.message, true); });
-      });
-
-      del.addEventListener("click", function () {
-        if (del.textContent === "Remove") { del.textContent = "Press again to remove"; return; }
-        del.textContent = "Remove"; say("Removing...");
-        findSha(file).then(function (sha) {
-          if (!sha) throw new Error("There is no screenshot to remove.");
-          return api("/contents/" + file, { method: "DELETE", body: JSON.stringify({ message: "Remove screenshot: " + s[1], sha: sha, branch: cfg.branch }) });
-        }).then(function (r) {
-          if (!r.ok) throw fail(r);
-          show(null); say("Removed.");
-        }).catch(function (e) { say(e.message, true); });
-      });
-      $("sites").appendChild(box);
+    save.addEventListener("click", () => {
+      save.disabled = true; say("Uploading...");
+      setDoc(ref, { data: picked }).then(() => { input.value = ""; say("Uploaded. Refresh your portfolio to see it."); })
+        .catch((e) => { save.disabled = false; say(explain(e), true); });
     });
-  }
-})();
+    del.addEventListener("click", () => {
+      if (del.textContent === "Remove") { del.textContent = "Press again to remove"; return; }
+      del.textContent = "Remove"; say("Removing...");
+      deleteDoc(ref).then(() => { show(null); say("Removed."); }).catch((e) => say(explain(e), true));
+    });
+    $("sites").appendChild(box);
+  });
+}
 </script>
 </body>
 </html>
