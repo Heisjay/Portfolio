@@ -352,12 +352,13 @@
 
   // filter
   var chips = document.querySelectorAll(".chip"), cards = document.querySelectorAll(".card");
+  var filter = "all";
   chips.forEach(function (c) {
     c.addEventListener("click", function () {
       chips.forEach(function (x) { x.classList.remove("on"); });
       c.classList.add("on");
-      var f = c.dataset.f;
-      cards.forEach(function (card) { card.classList.toggle("hide", f !== "all" && card.dataset.f !== f); });
+      var f = filter = c.dataset.f;
+      document.querySelectorAll(".card").forEach(function (card) { card.classList.toggle("hide", f !== "all" && card.dataset.f !== f); });
     });
   });
 
@@ -392,6 +393,35 @@
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: .12 }) : null;
   document.querySelectorAll(".rv").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+
+  // new sites added from the admin page
+  fetch("https://firestore.googleapis.com/v1/projects/portfolio-1d0c2/databases/(default)/documents/sites?pageSize=100&key=AIzaSyByj_OYlMdgggzXVqh6r62bM4Eedj3kOXc")
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (res) {
+      (res.documents || []).forEach(function (d) {
+        var id = d.name.split("/").pop();
+        function v(k) { return (d.fields && d.fields[k] && d.fields[k].stringValue) || ""; }
+        var title = v("name"), link = v("link"), img = v("data");
+        if (!title || !/^https:\/\/[^\s"'<>]+$/.test(link) || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(img)) return;
+        var kind = v("kind") === "system" ? "system" : "public";
+        var tag = kind === "system" ? "System" : "Public site";
+        var text = v("text") || "A website I built.";
+        projects[id] = { title: title, tag: tag, c1: "#101a14", c2: "#2f7d5f", img: img, body: text, points: [], link: link };
+        var card = document.createElement("button");
+        card.className = "card rv in";
+        card.dataset.f = kind;
+        card.dataset.id = id;
+        card.innerHTML = '<div class="ph has-img" style="--c1:#101a14;--c2:#2f7d5f"><div class="scr"><img alt=""></div></div><div><p class="k"></p><h3></h3><p></p><span class="more">Details &rarr;</span></div>';
+        card.querySelector("img").src = img;
+        card.querySelector(".k").textContent = tag;
+        card.querySelector("h3").textContent = title;
+        card.querySelector("h3 + p").textContent = text;
+        card.classList.toggle("hide", filter !== "all" && filter !== kind);
+        card.addEventListener("click", function () { open(id); });
+        document.getElementById("grid").appendChild(card);
+      });
+    })
+    .catch(function () {});
 
   // screenshots uploaded from the admin page
   fetch("https://firestore.googleapis.com/v1/projects/portfolio-1d0c2/databases/(default)/documents/screenshots?key=AIzaSyByj_OYlMdgggzXVqh6r62bM4Eedj3kOXc")

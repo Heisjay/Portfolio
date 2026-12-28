@@ -24,6 +24,9 @@
   .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .msg { font-size: 14px; margin: 8px 0 0; min-height: 20px; }
   .err { color: #a02222; }
+  .box, .row { background: #fff; border: 1px solid #d8d3c5; padding: 16px; margin-top: 16px; }
+  select { width: 100%; padding: 10px; font: inherit; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -44,6 +47,17 @@
 
   <div id="panel" hidden>
     <button class="plain" id="out">Sign out</button>
+    <form id="add" class="box">
+      <h2>Add a new site</h2>
+      <label for="nName">Site name</label><input id="nName" required maxlength="60">
+      <label for="nLink">Link</label><input id="nLink" type="url" required placeholder="https://">
+      <label for="nText">Short description (optional)</label><input id="nText" maxlength="240">
+      <label for="nKind">Type</label><select id="nKind"><option value="public">Public site</option><option value="system">System</option></select>
+      <label for="nPic">Picture</label><input id="nPic" type="file" accept="image/*" required>
+      <button id="addBtn">Add site</button>
+      <p class="msg" id="addMsg" role="status"></p>
+    </form>
+    <div id="added"></div>
     <div id="sites"></div>
   </div>
 </main>
@@ -51,7 +65,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyByj_OYlMdgggzXVqh6r62bM4Eedj3kOXc",
@@ -119,6 +133,7 @@ onAuthStateChanged(auth, async (user) => {
       $("login").hidden = true; $("panel").hidden = false;
       $("sites").innerHTML = "";
       build();
+      listAdded();
     } else {
       await signOut(auth);
       loginSay("This site already has an owner.", true);
@@ -144,6 +159,42 @@ function toJpeg(file) {
     img.src = url;
   });
 }
+
+function addSay(text, bad) { $("addMsg").textContent = text; $("addMsg").className = bad ? "msg err" : "msg"; }
+
+function listAdded() {
+  getDocs(collection(db, "sites")).then((res) => {
+    $("added").innerHTML = "";
+    res.forEach((d) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span></span><button type="button" class="plain">Remove</button>';
+      row.querySelector("span").textContent = d.data().name;
+      const del = row.querySelector("button");
+      del.addEventListener("click", () => {
+        if (del.textContent === "Remove") { del.textContent = "Press again to remove"; return; }
+        deleteDoc(doc(db, "sites", d.id)).then(listAdded).catch((e) => addSay(explain(e), true));
+      });
+      $("added").appendChild(row);
+    });
+  }).catch((e) => addSay(explain(e), true));
+}
+
+$("add").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const link = $("nLink").value.trim();
+  if (!/^https:\/\/[^\s"'<>]+$/.test(link)) { addSay("The link must start with https:// and have no spaces.", true); return; }
+  $("addBtn").disabled = true; addSay("Saving...");
+  try {
+    const data = await toJpeg($("nPic").files[0]);
+    await setDoc(doc(db, "sites", "site-" + Date.now()), {
+      name: $("nName").value.trim(), link, text: $("nText").value.trim(), kind: $("nKind").value, data
+    });
+    $("add").reset(); addSay("Added. Refresh your portfolio to see it.");
+    listAdded();
+  } catch (err) { addSay(explain(err), true); }
+  $("addBtn").disabled = false;
+});
 
 function build() {
   SITES.forEach(([name, title]) => {
