@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | Site screenshots</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f3ec; color: #1b2420; font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1, h2 { font-family: Georgia, serif; }
+  h1 { margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 0 0 8px; }
+  label { display: block; margin: 12px 0 4px; font-size: 14px; }
+  input { width: 100%; padding: 10px; font: inherit; border: 1px solid #bdb7a8; background: #fff; }
+  button { font: inherit; padding: 10px 18px; border: 1px solid #13201b; background: #13201b; color: #fff; cursor: pointer; margin: 8px 8px 0 0; }
+  button.plain { background: none; color: #1b2420; }
+  button:disabled { opacity: .45; cursor: default; }
+  .site { display: grid; grid-template-columns: 110px 1fr; gap: 18px; background: #fff; border: 1px solid #d8d3c5; padding: 16px; margin-top: 16px; }
+  .shot { aspect-ratio: 9 / 16; background: #e4dfd1; position: relative; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5f6861; text-align: center; }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .msg { font-size: 14px; margin: 8px 0 0; min-height: 20px; }
+  .err { color: #a02222; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Site screenshots</h1>
+  <p><a href="index.html">Back to portfolio</a></p>
+
+  <form id="login">
+    <p>Sign in with a GitHub token that can write to your portfolio repository.</p>
+    <label for="owner">GitHub username</label><input id="owner" required autocomplete="username">
+    <label for="repo">Portfolio repository name</label><input id="repo" required>
+    <label for="branch">Branch</label><input id="branch" value="main" required>
+    <label for="token">Access token</label><input id="token" type="password" required autocomplete="current-password">
+    <button>Sign in</button>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </form>
+
+  <div id="panel" hidden>
+    <button class="plain" id="out">Sign out</button>
+    <div id="sites"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var SITES = [
+    ["report-system", "Report System"], ["clyde-academy", "Clyde Academy management"], ["besa", "Besa, Takoradi Stays"],
+    ["clemantech", "Clemantech Consult"], ["grace-invasion", "Grace Invasion"], ["thrive", "Thrive Hub"]
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = null;
+
+  // Fill in username and repo from the GitHub Pages address
+  if (/\.github\.io$/.test(location.hostname)) {
+    $("owner").value = location.hostname.split(".")[0];
+    var parts = location.pathname.split("/").filter(Boolean);
+    $("repo").value = parts.length && !/\.html$/.test(parts[0]) ? parts[0] : location.hostname;
+  }
+
+  function api(path, options) {
+    options = options || {};
+    options.cache = "no-store";
+    options.headers = { Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" };
+    return fetch("https://api.github.com/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) + path, options);
+  }
+  function fail(res) {
+    var why = { 401: "The token is wrong or has expired.", 403: "The token is not allowed to do this. It needs Contents: Read and write.",
+      404: "Not found. Check the repository name and that the token includes it.", 409: "The file changed while saving. Try again.",
+      422: "GitHub rejected the request. Check the branch name." };
+    return new Error(why[res.status] || "GitHub error " + res.status + ".");
+  }
+  // Returns the file's sha, or null if it doesn't exist yet
+  function findSha(file) {
+    return api("/contents/" + file + "?ref=" + encodeURIComponent(cfg.branch)).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw fail(r);
+      return r.json().then(function (j) { return j.sha; });
+    });
+  }
+
+  $("login").addEventListener("submit", function (e) {
+    e.preventDefault();
+    cfg = { owner: $("owner").value.trim(), repo: $("repo").value.trim(), branch: $("branch").value.trim(), token: $("token").value.trim() };
+    var msg = $("loginMsg"); msg.className = "msg"; msg.textContent = "Checking...";
+    api("").then(function (r) {
+      if (!r.ok) throw fail(r);
+      return r.json();
+    }).then(function (repo) {
+      if (!repo.permissions || !repo.permissions.push) throw new Error("This account cannot write to that repository.");
+      return api("/branches/" + encodeURIComponent(cfg.branch)).then(function (r) { if (!r.ok) throw new Error("That branch was not found."); });
+    }).then(function () {
+      msg.textContent = ""; $("token").value = "";
+      $("login").hidden = true; $("panel").hidden = false;
+      build();
+    }).catch(function (err) { cfg = null; msg.className = "msg err"; msg.textContent = err.message; });
+  });
+
+  $("out").addEventListener("click", function () { cfg = null; location.reload(); });
+
+  // Shrink the picture and turn it into a PNG
+  function toPng(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var w = Math.min(600, img.width), scale = w / img.width;
+        var h = Math.min(Math.round(img.height * scale), Math.round(w * 16 / 9));
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, Math.round(img.height * scale));
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/png"));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file could not be read as a picture.")); };
+      img.src = url;
+    });
+  }
+
+  function build() {
+    $("sites").innerHTML = "";
+    SITES.forEach(function (s) {
+      var file = "images/" + s[0] + ".png", picked = null;
+      var box = document.createElement("div"); box.className = "site";
+      box.innerHTML = '<div class="shot">No screenshot</div><div><h2></h2><input type="file" accept="image/*" aria-label="Choose screenshot">' +
+        '<button class="save" disabled>Upload screenshot</button><button class="plain del">Remove</button><p class="msg" role="status"></p></div>';
+      box.querySelector("h2").textContent = s[1];
+      var shot = box.querySelector(".shot"), input = box.querySelector("input"), save = box.querySelector(".save"),
+          del = box.querySelector(".del"), msg = box.querySelector(".msg");
+      function show(src) {
+        shot.textContent = src ? "" : "No screenshot";
+        if (!src) return;
+        var i = new Image(); i.alt = "Screenshot of " + s[1];
+        i.onerror = function () { shot.textContent = "No screenshot"; };
+        i.src = src; shot.appendChild(i);
+      }
+      function say(text, bad) { msg.textContent = text; msg.className = bad ? "msg err" : "msg"; }
+      show(file + "?t=" + Date.now());
+
+      input.addEventListener("change", function () {
+        picked = null; save.disabled = true;
+        if (!input.files[0]) return;
+        toPng(input.files[0]).then(function (data) {
+          picked = data; show(data); save.disabled = false; say("Preview only. Press Upload screenshot to save.");
+        }).catch(function (e) { say(e.message, true); });
+      });
+
+      save.addEventListener("click", function () {
+        save.disabled = true; say("Uploading...");
+        findSha(file).then(function (sha) {
+          var body = { message: "Update screenshot: " + s[1], content: picked.split(",")[1], branch: cfg.branch };
+          if (sha) body.sha = sha;
+          return api("/contents/" + file, { method: "PUT", body: JSON.stringify(body) });
+        }).then(function (r) {
+          if (!r.ok) throw fail(r);
+          input.value = ""; say("Uploaded. It should appear on your site in a few minutes.");
+        }).catch(function (e) { save.disabled = false; say(e.message, true); });
+      });
+
+      del.addEventListener("click", function () {
+        if (del.textContent === "Remove") { del.textContent = "Press again to remove"; return; }
+        del.textContent = "Remove"; say("Removing...");
+        findSha(file).then(function (sha) {
+          if (!sha) throw new Error("There is no screenshot to remove.");
+          return api("/contents/" + file, { method: "DELETE", body: JSON.stringify({ message: "Remove screenshot: " + s[1], sha: sha, branch: cfg.branch }) });
+        }).then(function (r) {
+          if (!r.ok) throw fail(r);
+          show(null); say("Removed.");
+        }).catch(function (e) { say(e.message, true); });
+      });
+      $("sites").appendChild(box);
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -105,7 +105,7 @@
   .way span { font-size: 17px; word-break: break-all; }
   .copy { margin-top: 18px; }
 
-  footer { background: #0d1613; color: #8fa196; padding: 22px 0; font-size: 14px; }
+  footer { user-select: none; -webkit-user-select: none; touch-action: manipulation; background: #0d1613; color: #8fa196; padding: 22px 0; font-size: 14px; }
 
   /* modal */
   .modal { position: fixed; inset: 0; background: rgba(8,14,11,.78); display: none; align-items: center; justify-content: center; z-index: 50; padding: 18px; }
@@ -287,7 +287,7 @@
   </div>
 </section>
 
-<footer><div class="wrap">Amponsah Louis Kyeremeh &middot; Duayaw-Nkwanta, Ahafo Region, Ghana</div></footer>
+<footer><div class="wrap" id="foot">Amponsah Louis Kyeremeh &middot; Duayaw-Nkwanta, Ahafo Region, Ghana</div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true">
   <div class="sheet" id="sheet"></div>
@@ -312,7 +312,7 @@
       title: "Clyde Academy management", tag: "School management system", c1: "#162040", c2: "#c9a54a", img: "images/clyde-academy.png",
       body: "A login-based academic register and performance system for the school.",
       points: ["Dashboard, student records, gradebook and attendance", "Staff activity log", "Built around how the staff actually work, as I tutor there"],
-      link: "https://heisjay.github.io/ClydeAcademy_management"
+      link: "https://heisjay.github.io/ClydeAcademy_Management"
     },
     besa: {
       title: "Besa, Takoradi Stays", tag: "Accommodation search", c1: "#0b3a4a", c2: "#e0a93b", img: "images/besa.png",
@@ -390,6 +390,15 @@
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: .12 }) : null;
   document.querySelectorAll(".rv").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+
+  // hidden way in: tap the footer 5 times quickly
+  var taps = 0, last = 0;
+  document.getElementById("foot").addEventListener("click", function () {
+    var now = Date.now();
+    taps = now - last < 600 ? taps + 1 : 1;
+    last = now;
+    if (taps === 5) { taps = 0; location.href = "admin.html"; }
+  });
 
   // copy email
   document.getElementById("copy").addEventListener("click", function () {
